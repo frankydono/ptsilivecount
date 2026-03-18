@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>X-Ray Screening Dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫁</text></svg>"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --primary-glow: rgba(14, 165, 233, 0.15);
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #263348;
+      --border: rgba(255,255,255,0.07);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* ── Full-page layout ── */
+    .page {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 16px;
+      gap: 10px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #0c1a2e 0%, #0f2744 50%, #0c1a2e 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 10px; }
+
+    .logo-icon {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .logo-icon img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+    }
+
+    .header-title h1 { font-size: 0.95rem; font-weight: 700; }
+    .header-title p  { font-size: 0.68rem; color: var(--text-muted); margin-top: 1px; }
+
+    .header-right { display: flex; align-items: center; gap: 10px; }
+
+    .live-badge {
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(16,185,129,0.12);
+      border: 1px solid rgba(16,185,129,0.3);
+      color: var(--success);
+      font-size: 0.68rem; font-weight: 600;
+      padding: 4px 10px; border-radius: 20px;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+
+    .live-dot {
+      width: 6px; height: 6px;
+      background: var(--success); border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:0.5; transform:scale(0.8); }
+    }
+
+    .refresh-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 5px 12px; border-radius: 7px;
+      font-size: 0.72rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 5px;
+      transition: all 0.2s;
+    }
+    .refresh-btn:hover { background: var(--primary-glow); border-color: var(--primary); color: var(--primary); }
+    .refresh-btn.spinning svg { animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Grand Total ── */
+    .grand-total-card {
+      background: linear-gradient(135deg, #0369a1 0%, #0ea5e9 50%, #38bdf8 100%);
+      border-radius: 14px;
+      padding: 10px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 24px rgba(14,165,233,0.3);
+      position: relative; overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .grand-total-card::before {
+      content: ''; position: absolute;
+      top: -40px; right: -40px;
+      width: 140px; height: 140px;
+      background: rgba(255,255,255,0.07); border-radius: 50%;
+    }
+
+    .grand-total-left { position: relative; z-index: 1; }
+
+    .grand-total-label {
+      font-size: 0.68rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.75); margin-bottom: 0;
+    }
+
+    .grand-total-number {
+      font-size: 2.8rem; font-weight: 800;
+      color: #fff; line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .grand-total-sub { font-size: 0.72rem; color: rgba(255,255,255,0.7); margin-top: 1px; }
+
+    .grand-total-icon { font-size: 3rem; opacity: 0.2; position: relative; z-index: 1; }
+
+    /* ── Error banner ── */
+    .error-banner {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      color: #fca5a5;
+      padding: 8px 14px; border-radius: 8px;
+      font-size: 0.78rem; display: none; flex-shrink: 0;
+    }
+
+    /* ── Branch grid ── */
+    .grid-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .section-label {
+      font-size: 0.68rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--text-muted); margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .branches-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .branch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+      position: relative; overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+      cursor: default;
+      min-height: 0;
+    }
+
+    .branch-card:hover { transform: translateY(-2px); border-color: rgba(14,165,233,0.35); }
+
+    .branch-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--primary), #38bdf8);
+      opacity: 0; transition: opacity 0.2s;
+    }
+    .branch-card:hover::before { opacity: 1; }
+
+    .card-top {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .branch-icon {
+      width: 28px; height: 28px;
+      background: var(--primary-glow);
+      border: 1px solid rgba(14,165,233,0.2);
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+
+    .branch-index {
+      font-size: 0.62rem; font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      padding: 2px 6px; border-radius: 5px;
+    }
+
+    .branch-name {
+      font-size: 1rem; font-weight: 600;
+      color: var(--text); line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .branch-count {
+      font-size: 5rem; font-weight: 800;
+      color: var(--primary); line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .branch-count-label {
+      font-size: 0.8rem; color: var(--text-muted);
+      margin-top: 4px; font-weight: 500;
+    }
+
+    .card-bar {
+      margin-top: 8px; height: 3px;
+      background: var(--surface-2); border-radius: 3px; overflow: hidden;
+    }
+
+    .card-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #38bdf8);
+      border-radius: 3px;
+      transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+      width: 0%;
+    }
+
+    /* count change flash */
+    @keyframes countUp {
+      0%   { transform: translateY(18px); opacity: 0; }
+      100% { transform: translateY(0);    opacity: 1; }
+    }
+    .count-bump {
+      animation: countUp 0.35s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    /* card FLIP move */
+    .branch-card {
+      will-change: transform;
+    }
+    .branch-card.moving {
+      transition: transform 0.55s cubic-bezier(0.4,0,0.2,1) !important;
+    }
+
+    /* ── Refresh animations ── */
+
+    /* Refresh button ripple */
+    .refresh-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .refresh-btn .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(14,165,233,0.35);
+      transform: scale(0);
+      animation: rippleOut 0.55s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes rippleOut {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    /* Scan-line sweep over the grid */
+    .branches-grid {
+      position: relative;
+    }
+    .scan-line {
+      position: absolute;
+      left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--primary), #38bdf8, transparent);
+      border-radius: 2px;
+      top: 0;
+      pointer-events: none;
+      z-index: 10;
+      animation: scanDown 0.7s cubic-bezier(0.4,0,0.2,1) forwards;
+      box-shadow: 0 0 12px 3px rgba(14,165,233,0.5);
+    }
+    @keyframes scanDown {
+      0%   { top: 0%;   opacity: 1; }
+      90%  { top: 100%; opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    /* Card flash on data arrival */
+    @keyframes cardFlash {
+      0%   { box-shadow: 0 0 0 0 rgba(14,165,233,0); }
+      30%  { box-shadow: 0 0 0 3px rgba(14,165,233,0.45); }
+      100% { box-shadow: 0 0 0 0 rgba(14,165,233,0); }
+    }
+    .branch-card.flash {
+      animation: cardFlash 0.6s ease-out forwards;
+    }
+
+    /* ── Status bar ── */
+    .status-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 14px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.7rem; color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .status-left { display: flex; align-items: center; gap: 6px; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <header>
+    <div class="header-left">
+      <div class="logo-icon"><img src="logo.png" alt="PTSI Logo"/></div>
+      <div class="header-title">
+        <h1>Philippine Tuberculosis Society, Inc.</h1>
+        <p>X-Ray Screening Dashboard — Live Patient Count</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="live-badge"><div class="live-dot"></div> Live</div>
+      <a href="admin.html" style="text-decoration:none;">
+        <button class="refresh-btn">⚙️ Admin</button>
+      </a>
+      <button class="refresh-btn" id="refreshBtn" onclick="fetchData()">
+        <svg id="refreshIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+          <path d="M21 3v5h-5"/>
+          <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+          <path d="M8 16H3v5"/>
+        </svg>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- Grand Total -->
+  <div class="grand-total-card">
+    <div class="grand-total-left">
+      <div class="grand-total-label">Grand Total — All Branches</div>
+      <div class="grand-total-number" id="grandTotal">—</div>
+      <div class="grand-total-sub">Total X-Ray Screened Patients</div>
+    </div>
+    <div style="position:absolute;left:50%;transform:translateX(-50%);z-index:1;white-space:nowrap;">
+      <span style="font-size:1.6rem;font-weight:900;color:#fff;letter-spacing:0.04em;text-shadow:0 2px 12px rgba(0,0,0,0.25);">World TB Day &nbsp;|&nbsp; Free X-Ray!</span>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div class="error-banner" id="errorBanner"></div>
+
+  <!-- Branch Cards -->
+  <div class="grid-wrap">
+    <div class="section-label">Branch Breakdown</div>
+    <div class="branches-grid" id="branchesGrid"></div>
+  </div>
+
+  <!-- Status -->
+  <div class="status-bar">
+    <div class="status-left">
+      <span>🕐</span>
+      <span>Last updated: <span id="lastUpdated">—</span></span>
+    </div>
+    <span>Next refresh in <span id="countdown">30</span>s &nbsp;|&nbsp; Data source: Google Sheets</span>
+  </div>
+
+</div>
+<script>
+  const CONFIG = {
+    STORAGE_KEY: "ptsi_counts",   // shared with admin.html
+    AUTO_REFRESH_MS: 30000,
+  };
+
+  const BRANCHES = [
+    { name: "Quezon Institute Compound",                   icon: "🏥" },
+    { name: "Albay Chest Clinic and Dispensary",           icon: "🏥" },
+    { name: "Cagayan Chest Clinic and Dispensary",         icon: "🏥" },
+    { name: "Davao Chest Clinic and Dispensary",           icon: "🏥" },
+    { name: "Eastern Visayas Chest Clinic and Dispensary", icon: "🏥" },
+    { name: "Iloilo Chest Clinic and Dispensary",          icon: "🏥" },
+    { name: "Negros Oriental Chest Clinic and Dispensary", icon: "🏥" },
+    { name: "Roxas Chest Clinic and Dispensary",           icon: "🏥" },
+  ];
+
+  // Track previous counts per branch for roll animation
+  const prevCounts = {};
+
+  function renderCards(data) {
+    const grid = document.getElementById("branchesGrid");
+    const sorted = [...data].sort((a, b) => b.count - a.count);
+    const maxCount = Math.max(...sorted.map(d => d.count), 1);
+    let grand = sorted.reduce((s, b) => s + b.count, 0);
+
+    const isFirstRender = grid.children.length === 0;
+
+    if (isFirstRender) {
+      // Build all cards fresh
+      sorted.forEach((branch, i) => {
+        const pct = Math.round((branch.count / maxCount) * 100);
+        const card = document.createElement("div");
+        card.className = "branch-card";
+        card.dataset.branch = branch.name;
+        card.innerHTML = cardHTML(branch, i, pct);
+        grid.appendChild(card);
+        prevCounts[branch.name] = branch.count;
+      });
+      requestAnimationFrame(() => {
+        grid.querySelectorAll(".card-bar-fill").forEach(el => {
+          el.style.width = el.dataset.pct + "%";
+        });
+      });
+    } else {
+      // FLIP animation for reordering
+      // 1. Record old positions
+      const oldRects = {};
+      grid.querySelectorAll(".branch-card").forEach(card => {
+        oldRects[card.dataset.branch] = card.getBoundingClientRect();
+      });
+
+      // 2. Reorder DOM to match new sort
+      sorted.forEach((branch, i) => {
+        let card = grid.querySelector(`[data-branch="${CSS.escape(branch.name)}"]`);
+        if (!card) {
+          // new branch (shouldn't happen but handle gracefully)
+          card = document.createElement("div");
+          card.className = "branch-card";
+          card.dataset.branch = branch.name;
+          card.innerHTML = cardHTML(branch, i, Math.round((branch.count / maxCount) * 100));
+          grid.appendChild(card);
+          prevCounts[branch.name] = branch.count;
+          return;
+        }
+        grid.appendChild(card); // moves to end = correct order
+        // Update index badge
+        card.querySelector(".branch-index").textContent = `#${String(i+1).padStart(2,"0")}`;
+        // Update bar
+        const pct = Math.round((branch.count / maxCount) * 100);
+        const fill = card.querySelector(".card-bar-fill");
+        fill.dataset.pct = pct;
+        fill.style.width = pct + "%";
+      });
+
+      // 3. FLIP: apply inverse transforms then animate to zero
+      sorted.forEach(branch => {
+        const card = grid.querySelector(`[data-branch="${CSS.escape(branch.name)}"]`);
+        if (!card || !oldRects[branch.name]) return;
+        const newRect = card.getBoundingClientRect();
+        const old = oldRects[branch.name];
+        const dx = old.left - newRect.left;
+        const dy = old.top  - newRect.top;
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+          card.style.transition = "none";
+          card.style.transform = `translate(${dx}px, ${dy}px)`;
+          requestAnimationFrame(() => {
+            card.classList.add("moving");
+            card.style.transform = "";
+            card.addEventListener("transitionend", () => {
+              card.classList.remove("moving");
+            }, { once: true });
+          });
+        }
+      });
+
+      // 4. Animate counts that changed
+      sorted.forEach(branch => {
+        const card = grid.querySelector(`[data-branch="${CSS.escape(branch.name)}"]`);
+        if (!card) return;
+        const prev = prevCounts[branch.name] ?? branch.count;
+        if (prev !== branch.count) {
+          const countEl = card.querySelector(".branch-count");
+          animateRoll(countEl, prev, branch.count);
+          prevCounts[branch.name] = branch.count;
+        }
+      });
+    }
+
+    animateCount("grandTotal", grand);
+    document.getElementById("lastUpdated").textContent = new Date().toLocaleTimeString();
+  }
+
+  function cardHTML(branch, i, pct) {
+    return `
+      <div>
+        <div class="card-top">
+          <div class="branch-icon">${branch.icon}</div>
+          <div class="branch-index">#${String(i+1).padStart(2,"0")}</div>
+        </div>
+        <div class="branch-name">${branch.name}</div>
+      </div>
+      <div>
+        <div class="branch-count">${branch.count.toLocaleString()}</div>
+        <div class="branch-count-label">Screened Patients</div>
+        <div class="card-bar"><div class="card-bar-fill" data-pct="${pct}" style="width:${pct}%"></div></div>
+      </div>
+    `;
+  }
+
+  // Smooth rolling number animation
+  function animateRoll(el, from, to) {
+    el.classList.remove("count-bump");
+    void el.offsetWidth; // reflow to restart animation
+    const t0 = performance.now();
+    const dur = 600;
+    (function step(now) {
+      const p = Math.min((now - t0) / dur, 1);
+      const e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(from + (to - from) * e).toLocaleString();
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
+        el.textContent = to.toLocaleString();
+        el.classList.add("count-bump");
+      }
+    })(t0);
+  }
+
+  function animateCount(id, target) {
+    const el = document.getElementById(id);
+    const start = parseInt(el.textContent.replace(/\D/g,"")) || 0;
+    if (start === target) return;
+    const t0 = performance.now();
+    (function step(now) {
+      const p = Math.min((now - t0) / 800, 1);
+      const e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(start + (target - start) * e).toLocaleString();
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  async function fetchCSV() {
+    const saved = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY) || "{}");
+    return BRANCHES.map(b => ({ ...b, count: saved[b.name] || 0 }));
+  }
+
+  async function fetchSheety() { return fetchCSV(); }
+
+  async function fetchData() {
+    const btn = document.getElementById("refreshBtn");
+    btn.classList.add("spinning");
+    document.getElementById("errorBanner").style.display = "none";
+
+    // Ripple on button
+    const ripple = document.createElement("span");
+    ripple.className = "ripple";
+    const btnRect = btn.getBoundingClientRect();
+    const size = Math.max(btnRect.width, btnRect.height);
+    ripple.style.cssText = `width:${size}px;height:${size}px;left:${(btnRect.width-size)/2}px;top:${(btnRect.height-size)/2}px`;
+    btn.appendChild(ripple);
+    ripple.addEventListener("animationend", () => ripple.remove());
+
+    // Scan line over grid
+    const grid = document.getElementById("branchesGrid");
+    const scan = document.createElement("div");
+    scan.className = "scan-line";
+    grid.appendChild(scan);
+    scan.addEventListener("animationend", () => scan.remove());
+
+    try {
+      renderCards(await fetchCSV());
+      // Flash all cards on data arrival
+      grid.querySelectorAll(".branch-card").forEach((card, i) => {
+        card.classList.remove("flash");
+        void card.offsetWidth;
+        setTimeout(() => card.classList.add("flash"), i * 40);
+      });
+    } catch(err) {
+      console.error(err);
+      showError(err.message);
+      renderCards(BRANCHES.map(b => ({ ...b, count: 0 })));
+    } finally {
+      btn.classList.remove("spinning");
+    }
+  }
+
+  function showError(msg) {
+    const el = document.getElementById("errorBanner");
+    el.textContent = "⚠️ " + msg;
+    el.style.display = "block";
+  }
+
+  if (CONFIG.AUTO_REFRESH_MS > 0) {
+    let remaining = CONFIG.AUTO_REFRESH_MS / 1000;
+    const countdownEl = document.getElementById("countdown");
+
+    setInterval(fetchData, CONFIG.AUTO_REFRESH_MS);
+
+    setInterval(() => {
+      remaining--;
+      if (remaining <= 0) remaining = CONFIG.AUTO_REFRESH_MS / 1000;
+      if (countdownEl) countdownEl.textContent = remaining;
+    }, 1000);
+  }
+  fetchData();
+</script>
+</body>
+</html>
