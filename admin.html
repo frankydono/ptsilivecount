@@ -7,113 +7,215 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>"/>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     :root {
-      --primary: #0ea5e9;
-      --primary-dark: #0284c7;
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #263348;
-      --border: rgba(255,255,255,0.07);
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --success: #10b981;
+      --primary: #e85d2f;
+      --primary-dark: #c94a1e;
+      --primary-glow: rgba(232,93,47,0.18);
+      --bg: #0d0a0a;
+      --surface: rgba(15,4,2,0.35);
+      --surface-2: rgba(50,20,10,0.6);
+      --border: rgba(232,93,47,0.18);
+      --text: #f5e6e0;
+      --text-muted: #b89080;
+      --success: #e8a030;
       --danger: #ef4444;
     }
-    body {
+
+    html, body {
+      height: 100%; overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       background: var(--bg); color: var(--text);
-      min-height: 100vh; padding: 24px 20px;
     }
 
-    .page { max-width: 560px; margin: 0 auto; }
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background: url('bg.jpg') center center / cover no-repeat;
+      opacity: 0.35; z-index: 0; pointer-events: none;
+    }
 
+    .page {
+      position: relative; z-index: 1;
+      height: 100vh;
+      display: flex; flex-direction: column;
+      padding: 10px 16px; gap: 10px;
+    }
+
+    /* Header */
     header {
       display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 24px;
+      background: linear-gradient(135deg, rgba(20,6,4,0.25), rgba(40,12,6,0.3), rgba(20,6,4,0.25));
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 20px; backdrop-filter: blur(8px); flex-shrink: 0;
     }
-
     .header-left { display: flex; align-items: center; gap: 12px; }
-
     .logo-icon {
-      width: 40px; height: 40px; border-radius: 50%;
+      width: 44px; height: 44px; border-radius: 50%;
       background: #fff; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .logo-icon img { width: 100%; height: 100%; object-fit: contain; }
-
-    .header-title h1 { font-size: 1rem; font-weight: 700; }
-    .header-title p  { font-size: 0.7rem; color: var(--text-muted); margin-top: 1px; }
-
+    .header-title h1 { font-size: 0.95rem; font-weight: 700; }
+    .header-title p  { font-size: 0.68rem; color: rgba(255,200,150,0.65); margin-top: 1px; letter-spacing: 0.08em; text-transform: uppercase; }
     .back-btn {
       background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text-muted); padding: 6px 14px; border-radius: 8px;
-      font-size: 0.78rem; font-family: inherit; cursor: pointer;
+      color: rgba(255,200,150,0.6); padding: 6px 14px; border-radius: 8px;
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; font-family: inherit; cursor: pointer;
       text-decoration: none; display: flex; align-items: center; gap: 6px;
-      transition: all 0.2s;
+      transition: all 0.2s; backdrop-filter: blur(4px);
     }
-    .back-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .back-btn:hover { border-color: var(--primary); color: #ffb347; }
 
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 24px; margin-bottom: 16px;
-    }
-
-    .card h2 {
-      font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
-      letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 18px;
+    /* Section label */
+    .section-label {
+      font-size: 0.65rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.22em;
+      color: rgba(255,200,150,0.55); flex-shrink: 0; margin-bottom: 2px;
     }
 
-    .branch-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 0; border-bottom: 1px solid var(--border);
-      gap: 12px;
-    }
-    .branch-row:last-child { border-bottom: none; padding-bottom: 0; }
+    /* Grid */
+    .grid-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 
-    .branch-label { font-size: 0.85rem; font-weight: 500; flex: 1; }
+    .branches-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 10px; flex: 1; min-height: 0;
+    }
+
+    /* Branch card */
+    .branch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 16px;
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+      backdrop-filter: blur(6px);
+      transition: border-color 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .branch-card:hover { border-color: rgba(232,93,47,0.5); }
+    .branch-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--primary), #f4a07a);
+      opacity: 0; transition: opacity 0.2s;
+    }
+    .branch-card:hover::before { opacity: 1; }
+
+    .branch-label {
+      font-size: 0.92rem; font-weight: 700;
+      color: rgba(255,220,180,0.9); line-height: 1.3;
+      letter-spacing: 0.02em;
+    }
+
+    /* Counter control */
+    .counter {
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .counter-btn {
+      width: 44px; height: 44px; border-radius: 8px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--primary); font-size: 1.4rem; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s; flex-shrink: 0; font-family: inherit;
+      user-select: none;
+    }
+    .counter-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .counter-btn:active { transform: scale(0.93); }
 
     .count-input {
-      width: 90px; text-align: center;
-      background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text); padding: 7px 10px; border-radius: 8px;
-      font-size: 1rem; font-weight: 700; font-family: inherit;
-      transition: border-color 0.2s;
+      flex: 1; text-align: center;
+      background: transparent; border: none;
+      background: linear-gradient(180deg, #fff 30%, #ffb347);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-size: 4.5rem; font-weight: 800; font-family: inherit;
+      line-height: 1; min-width: 0;
+      filter: drop-shadow(0 0 8px rgba(255,140,0,0.45));
+      -moz-appearance: textfield;
     }
-    .count-input:focus { outline: none; border-color: var(--primary); }
+    .count-input::-webkit-outer-spin-button,
+    .count-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .count-input:focus { outline: none; }
 
-    .actions {
-      display: flex; gap: 10px; margin-top: 20px;
+    .btn-save-card {
+      width: 100%; padding: 8px;
+      background: linear-gradient(135deg, rgba(140,35,10,0.5), rgba(232,93,47,0.6));
+      border: 1px solid rgba(232,93,47,0.35);
+      color: rgba(255,220,180,0.9); border-radius: 8px;
+      font-size: 0.72rem; font-weight: 700; font-family: inherit;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      cursor: pointer; transition: opacity 0.2s;
     }
-
+    .btn-save-card:hover { opacity: 0.85; }
+    .btn-save-card.saved { background: rgba(232,160,48,0.6); border-color: rgba(232,160,48,0.5); }
+    .bottom-bar {
+      display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+    }
     .btn-save {
-      flex: 1; background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      border: none; color: #fff; padding: 12px;
-      border-radius: 10px; font-size: 0.9rem; font-weight: 600;
+      flex: 1;
+      background: linear-gradient(135deg, rgba(140,35,10,0.6), rgba(232,93,47,0.7));
+      border: 1px solid rgba(232,93,47,0.4);
+      color: rgba(255,220,180,0.95); padding: 12px;
+      border-radius: 10px; font-size: 0.9rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
       font-family: inherit; cursor: pointer; transition: opacity 0.2s;
+      backdrop-filter: blur(4px);
     }
-    .btn-save:hover { opacity: 0.9; }
-
+    .btn-save:hover { opacity: 0.85; }
     .btn-reset {
       background: var(--surface-2); border: 1px solid var(--border);
-      color: var(--text-muted); padding: 12px 20px;
-      border-radius: 10px; font-size: 0.85rem; font-family: inherit;
-      cursor: pointer; transition: all 0.2s;
+      color: rgba(255,200,150,0.5); padding: 12px 22px;
+      border-radius: 10px; font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      font-family: inherit; cursor: pointer; transition: all 0.2s; backdrop-filter: blur(4px);
     }
     .btn-reset:hover { border-color: var(--danger); color: var(--danger); }
+    .last-saved { font-size: 0.65rem; color: rgba(255,200,150,0.45); white-space: nowrap; letter-spacing: 0.08em; text-transform: uppercase; }
 
+    /* Toast */
     .toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
       background: var(--success); color: #fff;
       padding: 12px 28px; border-radius: 10px;
       font-size: 0.85rem; font-weight: 600;
       transition: transform 0.3s ease;
-      pointer-events: none;
+      pointer-events: none; z-index: 100;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
-    .last-saved {
-      text-align: center; font-size: 0.72rem;
-      color: var(--text-muted); margin-top: 12px;
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      html, body { overflow: auto; height: auto; }
+      .page { height: auto; min-height: 100vh; padding: 8px 10px; gap: 8px; overflow: auto; }
+      header { padding: 8px 12px; }
+      .header-title h1 { font-size: 0.78rem; }
+      .header-title p  { font-size: 0.58rem; }
+      .logo-icon { width: 36px; height: 36px; }
+      .back-btn { font-size: 0.65rem; padding: 5px 10px; }
+      .section-label { font-size: 0.6rem; }
+      .grid-wrap { flex: none; }
+      .branches-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, auto); flex: none; }
+      .branch-card { padding: 10px 12px; }
+      .branch-label { font-size: 0.78rem; }
+      .counter { gap: 6px; }
+      .counter-btn { width: 36px; height: 36px; font-size: 1.2rem; }
+      .count-input { font-size: 3rem; }
+      .btn-save-card { font-size: 0.65rem; padding: 6px; }
+      .bottom-bar { flex-wrap: wrap; gap: 8px; }
+      .btn-save { font-size: 0.78rem; padding: 10px; }
+      .btn-reset { font-size: 0.68rem; padding: 10px 14px; }
+      .last-saved { font-size: 0.58rem; width: 100%; text-align: center; }
+    }
+
+    @media (max-width: 480px) {
+      .branches-grid { grid-template-columns: 1fr; grid-template-rows: repeat(8, auto); }
+      .count-input { font-size: 3.8rem; }
+      .counter-btn { width: 44px; height: 44px; font-size: 1.4rem; }
     }
   </style>
 </head>
@@ -128,23 +230,21 @@
         <p>Admin — Update Branch Counts</p>
       </div>
     </div>
-    <a class="back-btn" href="dashboard.html">← Dashboard</a>
+    <a class="back-btn" href="index.html">← Dashboard</a>
   </header>
 
-  <div class="card">
-    <h2>Branch Patient Counts</h2>
-    <div id="branchList"></div>
+  <div class="grid-wrap">
+    <div class="section-label">Branch Patient Counts</div>
+    <div class="branches-grid" id="branchList"></div>
   </div>
 
-  <div class="actions">
+  <div class="bottom-bar" style="display:none;">
     <button class="btn-save" onclick="saveCounts()">💾 Save &amp; Update Dashboard</button>
     <button class="btn-reset" onclick="resetCounts()">Reset All</button>
+    <span class="last-saved" id="lastSaved"></span>
   </div>
 
-  <p class="last-saved" id="lastSaved"></p>
-
 </div>
-
 <div class="toast" id="toast">✓ Counts saved successfully</div>
 
 <script>
@@ -156,7 +256,7 @@
     "Eastern Visayas Chest Clinic and Dispensary",
     "Iloilo Chest Clinic and Dispensary",
     "Negros Oriental Chest Clinic and Dispensary",
-    "Roxas Chest Clinic and Dispensary",
+    "Roxas Memorial Chest Clinic and Dispensary",
   ];
 
   const STORAGE_KEY = "ptsi_counts";
@@ -171,17 +271,46 @@
     const list = document.getElementById("branchList");
     list.innerHTML = "";
     BRANCHES.forEach(name => {
-      const row = document.createElement("div");
-      row.className = "branch-row";
-      row.innerHTML = `
+      const card = document.createElement("div");
+      card.className = "branch-card";
+      card.dataset.branch = name;
+      card.innerHTML = `
         <div class="branch-label">${name}</div>
-        <input class="count-input" type="number" min="0" value="${saved[name] || 0}" data-branch="${name}"/>
+        <div class="counter">
+          <button class="counter-btn dec">−</button>
+          <input class="count-input" type="number" min="0"
+            value="${saved[name] || 0}" data-branch="${name}"
+            onchange="this.value = Math.max(0, parseInt(this.value)||0)"/>
+          <button class="counter-btn inc">+</button>
+        </div>
+        <button class="btn-save-card">💾 Save</button>
       `;
-      list.appendChild(row);
+      card.querySelector(".dec").addEventListener("click", () => adjust(name, -1));
+      card.querySelector(".inc").addEventListener("click", () => adjust(name, 1));
+      card.querySelector(".btn-save-card").addEventListener("click", () => saveOne(name));
+      list.appendChild(card);
     });
-
     const ts = localStorage.getItem(STORAGE_KEY + "_ts");
     if (ts) document.getElementById("lastSaved").textContent = "Last saved: " + new Date(ts).toLocaleString();
+  }
+
+  function saveOne(name) {
+    const input = document.querySelector(`.count-input[data-branch="${name}"]`);
+    if (!input) return;
+    const data = loadCounts();
+    data[name] = parseInt(input.value) || 0;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(STORAGE_KEY + "_ts", new Date().toISOString());
+    document.getElementById("lastSaved").textContent = "Last saved: " + new Date().toLocaleString();
+    const btn = input.closest(".branch-card").querySelector(".btn-save-card");
+    btn.textContent = "✓ Saved";
+    btn.classList.add("saved");
+    setTimeout(() => { btn.textContent = "💾 Save"; btn.classList.remove("saved"); }, 1500);
+  }
+  function adjust(name, delta) {
+    const input = document.querySelector(`.count-input[data-branch="${name}"]`);
+    if (!input) return;
+    input.value = Math.max(0, (parseInt(input.value) || 0) + delta);
   }
 
   function saveCounts() {

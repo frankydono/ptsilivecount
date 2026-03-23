@@ -9,16 +9,16 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --primary: #0ea5e9;
-      --primary-dark: #0284c7;
-      --primary-glow: rgba(14, 165, 233, 0.15);
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #263348;
-      --border: rgba(255,255,255,0.07);
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --success: #10b981;
+      --primary: #e85d2f;
+      --primary-dark: #c94a1e;
+      --primary-glow: rgba(232, 93, 47, 0.18);
+      --bg: #0d0a0a;
+      --surface: rgba(30, 12, 8, 0.75);
+      --surface-2: rgba(50, 20, 10, 0.85);
+      --border: rgba(232, 93, 47, 0.15);
+      --text: #f5e6e0;
+      --text-muted: #b89080;
+      --success: #e8a030;
     }
 
     html, body {
@@ -29,6 +29,16 @@
       color: var(--text);
     }
 
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: url('bg.jpg') center center / cover no-repeat;
+      opacity: 0.35;
+      z-index: 0;
+      pointer-events: none;
+    }
+
     /* ── Full-page layout ── */
     .page {
       height: 100vh;
@@ -36,18 +46,21 @@
       flex-direction: column;
       padding: 10px 16px;
       gap: 10px;
+      position: relative;
+      z-index: 1;
     }
 
     /* ── Header ── */
     header {
-      background: linear-gradient(135deg, #0c1a2e 0%, #0f2744 50%, #0c1a2e 100%);
-      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(20,6,4,0.25) 0%, rgba(40,12,6,0.3) 50%, rgba(20,6,4,0.25) 100%);
+      border: 1px solid rgba(232,93,47,0.2);
       border-radius: 12px;
       padding: 10px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-shrink: 0;
+      backdrop-filter: blur(8px);
     }
 
     .header-left { display: flex; align-items: center; gap: 10px; }
@@ -67,7 +80,7 @@
     }
 
     .header-title h1 { font-size: 0.95rem; font-weight: 700; }
-    .header-title p  { font-size: 0.68rem; color: var(--text-muted); margin-top: 1px; }
+    .header-title p  { font-size: 0.68rem; color: rgba(255,200,150,0.65); margin-top: 1px; letter-spacing: 0.08em; text-transform: uppercase; }
 
     .header-right { display: flex; align-items: center; gap: 10px; }
 
@@ -109,39 +122,72 @@
 
     /* ── Grand Total ── */
     .grand-total-card {
-      background: linear-gradient(135deg, #0369a1 0%, #0ea5e9 50%, #38bdf8 100%);
+      background: linear-gradient(135deg, rgba(107,1,5,0.05) 0%, rgba(157,2,8,0.05) 50%, rgba(181,2,9,0.05) 100%);
       border-radius: 14px;
-      padding: 10px 28px;
+      padding: 12px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 4px 24px rgba(14,165,233,0.3);
+      box-shadow: 0 0 6px 1px rgba(232,93,4,0.6), 0 0 20px 6px rgba(232,93,4,0.3), 0 4px 20px rgba(232,93,4,0.4);
       position: relative; overflow: hidden;
       flex-shrink: 0;
-    }
-
-    .grand-total-card::before {
-      content: ''; position: absolute;
-      top: -40px; right: -40px;
-      width: 140px; height: 140px;
-      background: rgba(255,255,255,0.07); border-radius: 50%;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(232,93,4,0.45);
     }
 
     .grand-total-left { position: relative; z-index: 1; }
+    .grand-total-card > *:not(canvas) { position: relative; z-index: 1; }
+
+    /* Banner center */
+    .gt-banner {
+      flex: 1; text-align: center; position: relative; z-index: 1;
+    }
+    .gt-banner-date {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.25em;
+      text-transform: uppercase; color: rgba(255,200,150,0.7); margin-bottom: 3px;
+    }
+    .gt-banner-title {
+      font-size: 1.9rem; font-weight: 900; letter-spacing: 0.06em;
+      text-shadow: 0 0 18px rgba(232,93,47,0.7), 0 2px 8px rgba(0,0,0,0.4);
+      line-height: 1.1; display: flex; align-items: center;
+      justify-content: center; gap: 12px; flex-wrap: wrap;
+    }
+    .gt-amber { color: #ffb347; text-shadow: 0 0 14px rgba(255,140,0,0.8); }
+    .gt-sep   { color: rgba(255,255,255,0.35); font-weight: 300; }
+    .gt-grad  {
+      background: linear-gradient(90deg,#fff,#ffb347);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .gt-banner-sub {
+      font-size: 0.82rem; font-weight: 500; color: rgba(255,220,180,0.8);
+      margin-top: 5px; letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .gt-logo {
+      height: 90px; object-fit: contain; position: relative; z-index: 1;
+      filter: drop-shadow(0 0 8px rgba(232,93,47,0.6)); flex-shrink: 0;
+    }
 
     .grand-total-label {
-      font-size: 0.68rem; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.1em;
-      color: rgba(255,255,255,0.75); margin-bottom: 0;
+      font-size: 0.85rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.2em;
+      color: rgba(255,200,150,0.8); margin-bottom: 4px;
     }
 
     .grand-total-number {
-      font-size: 2.8rem; font-weight: 800;
-      color: #fff; line-height: 1;
-      letter-spacing: -0.02em;
+      font-size: 3.8rem; font-weight: 900;
+      background: linear-gradient(180deg, #fff 40%, #ffb347);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1; letter-spacing: -0.02em;
+      filter: drop-shadow(0 0 14px rgba(255,140,0,0.6));
     }
 
-    .grand-total-sub { font-size: 0.72rem; color: rgba(255,255,255,0.7); margin-top: 1px; }
+    .grand-total-sub {
+      font-size: 0.8rem; color: rgba(255,220,180,0.7);
+      margin-top: 4px; letter-spacing: 0.12em;
+      text-transform: uppercase; font-weight: 600;
+    }
 
     .grand-total-icon { font-size: 3rem; opacity: 0.2; position: relative; z-index: 1; }
 
@@ -163,9 +209,9 @@
     }
 
     .section-label {
-      font-size: 0.68rem; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.1em;
-      color: var(--text-muted); margin-bottom: 8px;
+      font-size: 0.65rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.22em;
+      color: rgba(255,200,150,0.55); margin-bottom: 8px;
       flex-shrink: 0;
     }
 
@@ -179,8 +225,8 @@
     }
 
     .branch-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: rgba(15, 4, 2, 0.05);
+      border: 1px solid rgba(232,93,47,0.18);
       border-radius: 12px;
       padding: 16px 20px;
       display: flex; flex-direction: column;
@@ -189,9 +235,10 @@
       transition: transform 0.2s, border-color 0.2s;
       cursor: default;
       min-height: 0;
+      backdrop-filter: blur(4px);
     }
 
-    .branch-card:hover { transform: translateY(-2px); border-color: rgba(14,165,233,0.35); }
+    .branch-card:hover { transform: translateY(-2px); border-color: rgba(232,93,47,0.5); }
 
     .branch-card::before {
       content: ''; position: absolute;
@@ -224,20 +271,24 @@
     }
 
     .branch-name {
-      font-size: 1rem; font-weight: 600;
-      color: var(--text); line-height: 1.3;
-      margin-bottom: 6px;
+      font-size: 0.95rem; font-weight: 700;
+      color: rgba(255,220,180,0.9); line-height: 1.3;
+      margin-bottom: 6px; letter-spacing: 0.02em;
     }
 
     .branch-count {
       font-size: 5rem; font-weight: 800;
-      color: var(--primary); line-height: 1;
-      letter-spacing: -0.02em;
+      background: linear-gradient(180deg, #fff 30%, #ffb347);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1; letter-spacing: -0.02em;
+      filter: drop-shadow(0 0 8px rgba(255,140,0,0.4));
     }
 
     .branch-count-label {
-      font-size: 0.8rem; color: var(--text-muted);
-      margin-top: 4px; font-weight: 500;
+      font-size: 0.7rem; color: rgba(255,200,150,0.55);
+      margin-top: 4px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.15em;
     }
 
     .card-bar {
@@ -325,16 +376,98 @@
     .status-bar {
       display: flex; align-items: center; justify-content: space-between;
       padding: 7px 14px;
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 8px; font-size: 0.7rem; color: var(--text-muted);
+      background: var(--surface); border: 1px solid rgba(232,93,47,0.15);
+      border-radius: 8px; font-size: 0.68rem;
+      color: rgba(255,200,150,0.5);
+      letter-spacing: 0.08em; text-transform: uppercase;
       flex-shrink: 0;
+      backdrop-filter: blur(8px);
     }
 
     .status-left { display: flex; align-items: center; gap: 6px; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      html, body { overflow: auto; height: auto; }
+
+      .page {
+        height: auto; min-height: 100vh;
+        padding: 8px 10px; gap: 8px;
+        overflow: auto;
+      }
+
+      /* Header */
+      header { padding: 8px 12px; }
+      .header-title h1 { font-size: 0.78rem; }
+      .header-title p  { font-size: 0.6rem; }
+      .logo-icon { width: 36px; height: 36px; }
+
+      /* Grand total */
+      .grand-total-card {
+        padding: 10px 14px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0;
+      }
+      .gt-logo { display: none; }
+      .gt-banner { text-align: center; }
+      .gt-banner-title { font-size: 1.15rem; gap: 6px; justify-content: center; }
+      .gt-banner-date  { font-size: 0.58rem; text-align: center; }
+      .gt-banner-sub   { font-size: 0.62rem; letter-spacing: 0.06em; }
+      .grand-total-card { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 14px; gap: 0; }
+      .grand-total-left { flex-shrink: 0; margin-right: 12px; }
+      .grand-total-number { font-size: 2.8rem; }
+      .grand-total-label  { font-size: 0.65rem; }
+      .grand-total-sub    { font-size: 0.6rem; }
+      .gt-banner { flex: 1; min-width: 0; }
+
+      /* Hide center banner text on very small screens, show stacked */
+      .grand-total-card > div[style*="position:absolute"] {
+        position: relative !important;
+        left: auto !important; transform: none !important;
+        text-align: left; white-space: normal !important;
+        order: 3; width: 100%;
+      }
+      .grand-total-card > div[style*="position:absolute"] > div:first-child {
+        font-size: 1rem !important; flex-wrap: wrap;
+      }
+      .grand-total-card > div[style*="position:absolute"] > div:last-child {
+        font-size: 0.68rem !important;
+      }
+      .grand-total-card img { height: 55px !important; align-self: flex-end; }
+
+      /* Grid: 2 columns on tablet */
+      .branches-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(4, auto);
+        flex: none;
+      }
+      .branch-card { padding: 12px 14px; }
+      .branch-count { font-size: 3.5rem; }
+      .branch-name  { font-size: 0.82rem; }
+      .branch-count-label { font-size: 0.62rem; }
+
+      /* Status bar */
+      .status-bar { flex-direction: column; gap: 2px; text-align: center; font-size: 0.6rem; }
+    }
+
+    @media (max-width: 480px) {
+      /* Grid: 1 column on phone */
+      .branches-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(8, auto);
+      }
+      .branch-count { font-size: 4rem; }
+      .grand-total-number { font-size: 2.8rem; }
+    }
   </style>
 </head>
 <body>
 <div class="page">
+
+  <!-- Fire particles -->
+  <canvas id="fireCanvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999;opacity:0.45;"></canvas>
 
   <!-- Header -->
   <header>
@@ -347,7 +480,7 @@
     </div>
     <div class="header-right">
       <div class="live-badge"><div class="live-dot"></div> Live</div>
-      <a href="admin.html" style="text-decoration:none;">
+      <a href="admin.html" style="text-decoration:none;display:none;">
         <button class="refresh-btn">⚙️ Admin</button>
       </a>
       <button class="refresh-btn" id="refreshBtn" onclick="fetchData()">
@@ -364,14 +497,23 @@
 
   <!-- Grand Total -->
   <div class="grand-total-card">
+    <canvas id="gtFire" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.55;"></canvas>
     <div class="grand-total-left">
       <div class="grand-total-label">Grand Total — All Branches</div>
       <div class="grand-total-number" id="grandTotal">—</div>
       <div class="grand-total-sub">Total X-Ray Screened Patients</div>
     </div>
-    <div style="position:absolute;left:50%;transform:translateX(-50%);z-index:1;white-space:nowrap;">
-      <span style="font-size:1.6rem;font-weight:900;color:#fff;letter-spacing:0.04em;text-shadow:0 2px 12px rgba(0,0,0,0.25);">World TB Day &nbsp;|&nbsp; Free X-Ray!</span>
+    <div class="gt-banner">
+      <div class="gt-banner-date">— March 24, World TB Day —</div>
+      <div class="gt-banner-title">
+        <span class="gt-amber">World TB Day!</span>
+        <span class="gt-sep">|</span>
+        <span class="gt-grad">Yes, Pilipinas Can!</span>
+        <span class="banner-loader"><span></span></span>
+      </div>
+      <div class="gt-banner-sub">✦ Free Chest X-Rays at All PTSI Branches ✦</div>
     </div>
+    <img class="gt-logo" src="endtb.png" alt="Yes Pilipinas Can #EndTB"/>
   </div>
 
   <!-- Error -->
@@ -407,7 +549,7 @@
     { name: "Eastern Visayas Chest Clinic and Dispensary", icon: "🏥" },
     { name: "Iloilo Chest Clinic and Dispensary",          icon: "🏥" },
     { name: "Negros Oriental Chest Clinic and Dispensary", icon: "🏥" },
-    { name: "Roxas Chest Clinic and Dispensary",           icon: "🏥" },
+    { name: "Roxas Memorial Chest Clinic and Dispensary",           icon: "🏥" },
   ];
 
   // Track previous counts per branch for roll animation
@@ -517,7 +659,7 @@
       </div>
       <div>
         <div class="branch-count">${branch.count.toLocaleString()}</div>
-        <div class="branch-count-label">Screened Patients</div>
+        <div class="branch-count-label">✦ Screened Patients ✦</div>
         <div class="card-bar"><div class="card-bar-fill" data-pct="${pct}" style="width:${pct}%"></div></div>
       </div>
     `;
@@ -618,7 +760,153 @@
       if (countdownEl) countdownEl.textContent = remaining;
     }, 1000);
   }
+  // ── Grand Total fire particles ──
+  (function() {
+    const canvas = document.getElementById("gtFire");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    let W, H, particles = [];
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      W = canvas.width  = rect.width;
+      H = canvas.height = rect.height;
+    }
+    window.addEventListener("resize", resize);
+    setTimeout(resize, 100);
+
+    function rand(min, max) { return min + Math.random() * (max - min); }
+
+    function spawn() {
+      return {
+        x: rand(0, W || 800),
+        y: (H || 100) + rand(0, 10),
+        vx: rand(-0.3, 0.3),
+        vy: rand(-2.5, -1.0),
+        life: 1,
+        decay: rand(0.012, 0.025),
+        size: rand(1, 2.5),
+      };
+    }
+
+    const MAX = 180;
+    for (let i = 0; i < MAX; i++) {
+      const p = spawn();
+      p.y = rand(0, H || 100);
+      p.life = rand(0, 1);
+      particles.push(p);
+    }
+
+    function fireColor(life) {
+      if (life > 0.7) {
+        const t = (life - 0.7) / 0.3;
+        return `rgba(255,${Math.round(200 + 55*t)},${Math.round(80*t)},${life * 0.8})`;
+      } else if (life > 0.35) {
+        const t = (life - 0.35) / 0.35;
+        return `rgba(255,${Math.round(80 + 120*t)},0,${life * 0.75})`;
+      } else {
+        return `rgba(200,30,0,${life * 0.5})`;
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x  += p.vx + Math.sin(p.life * 10 + i) * 0.2;
+        p.y  += p.vy;
+        p.life -= p.decay;
+        if (p.life <= 0 || p.y < 0) { particles[i] = spawn(); continue; }
+        ctx.beginPath();
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+        g.addColorStop(0, fireColor(p.life));
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  })();
+
+  // ── Fire particles ──
+  (function() {
+    const canvas = document.getElementById("fireCanvas");
+    const ctx = canvas.getContext("2d");
+    let W, H, particles = [];
+
+    function resize() {
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function rand(min, max) { return min + Math.random() * (max - min); }
+
+    function spawn() {
+      return {
+        x: rand(0, W),
+        y: H + rand(0, 20),
+        vx: rand(-0.3, 0.3),
+        vy: rand(-2.2, -0.9),
+        life: 1,
+        decay: rand(0.003, 0.007),
+        size: rand(1, 3),
+      };
+    }
+
+    const MAX = 700;
+    for (let i = 0; i < MAX; i++) {
+      const p = spawn();
+      p.y = rand(H * 0.1, H);
+      p.life = rand(0, 1);
+      particles.push(p);
+    }
+
+    function fireColor(life) {
+      if (life > 0.7) {
+        const t = (life - 0.7) / 0.3;
+        return `rgba(255,${Math.round(200 + 55*t)},${Math.round(80*t)},${life * 0.85})`;
+      } else if (life > 0.35) {
+        const t = (life - 0.35) / 0.35;
+        return `rgba(255,${Math.round(80 + 120*t)},0,${life * 0.8})`;
+      } else {
+        return `rgba(180,20,0,${life * 0.55})`;
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x  += p.vx + Math.sin(p.life * 10 + i) * 0.25;
+        p.y  += p.vy;
+        p.life -= p.decay;
+        p.size *= 0.997;
+
+        if (p.life <= 0 || p.y < H * 0.1) {
+          particles[i] = spawn();
+          continue;
+        }
+
+        ctx.beginPath();
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+        grad.addColorStop(0, fireColor(p.life));
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = grad;
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  })();
+
   fetchData();
 </script>
 </body>
 </html>
+
+
