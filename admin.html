@@ -259,6 +259,7 @@
     "Roxas Memorial Chest Clinic and Dispensary",
   ];
 
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbxnU287cFv1hSKpZkQPw_NFya_Dl4c06VSc9eUgmVJixzncb8lHqz96GrMb9IP2sif0CA/exec";
   const STORAGE_KEY = "ptsi_counts";
 
   function loadCounts() {
@@ -266,8 +267,34 @@
     catch { return {}; }
   }
 
-  function renderList() {
-    const saved = loadCounts();
+  async function loadCountsRemote() {
+    try {
+      const resp = await fetch(GAS_URL);
+      const data = await resp.json();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      return data;
+    } catch {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    }
+  }
+
+  async function saveToSheets(data) {
+    try {
+      await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      localStorage.setItem(STORAGE_KEY + "_ts", new Date().toISOString());
+      document.getElementById("lastSaved").textContent = "Last saved: " + new Date().toLocaleString();
+    } catch(e) {
+      console.error("Save failed", e);
+      showToast("⚠️ Save failed");
+    }
+  }
+
+  async function renderList() {
+    const saved = await loadCountsRemote();
     const list = document.getElementById("branchList");
     list.innerHTML = "";
     BRANCHES.forEach(name => {
@@ -294,17 +321,16 @@
     if (ts) document.getElementById("lastSaved").textContent = "Last saved: " + new Date(ts).toLocaleString();
   }
 
-  function saveOne(name) {
+  async function saveOne(name) {
     const input = document.querySelector(`.count-input[data-branch="${name}"]`);
     if (!input) return;
     const data = loadCounts();
     data[name] = parseInt(input.value) || 0;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    localStorage.setItem(STORAGE_KEY + "_ts", new Date().toISOString());
-    document.getElementById("lastSaved").textContent = "Last saved: " + new Date().toLocaleString();
     const btn = input.closest(".branch-card").querySelector(".btn-save-card");
-    btn.textContent = "✓ Saved";
+    btn.textContent = "⏳ Saving...";
     btn.classList.add("saved");
+    await saveToSheets(data);
+    btn.textContent = "✓ Saved";
     setTimeout(() => { btn.textContent = "💾 Save"; btn.classList.remove("saved"); }, 1500);
   }
   function adjust(name, delta) {
@@ -317,20 +343,14 @@
     const inputs = document.querySelectorAll(".count-input");
     const data = {};
     inputs.forEach(inp => { data[inp.dataset.branch] = parseInt(inp.value) || 0; });
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    localStorage.setItem(STORAGE_KEY + "_ts", new Date().toISOString());
-    document.getElementById("lastSaved").textContent = "Last saved: " + new Date().toLocaleString();
-    showToast();
+    saveToSheets(data).then(() => showToast());
   }
 
   function resetCounts() {
     if (!confirm("Reset all counts to 0?")) return;
     const data = {};
     BRANCHES.forEach(b => data[b] = 0);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    localStorage.setItem(STORAGE_KEY + "_ts", new Date().toISOString());
-    renderList();
-    showToast("✓ All counts reset");
+    saveToSheets(data).then(() => { renderList(); showToast("✓ All counts reset"); });
   }
 
   function showToast(msg) {

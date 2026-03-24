@@ -537,7 +537,7 @@
 </div>
 <script>
   const CONFIG = {
-    STORAGE_KEY: "ptsi_counts",   // shared with admin.html
+    GAS_URL: "https://script.google.com/macros/s/AKfycbxnU287cFv1hSKpZkQPw_NFya_Dl4c06VSc9eUgmVJixzncb8lHqz96GrMb9IP2sif0CA/exec",
     AUTO_REFRESH_MS: 30000,
   };
 
@@ -698,11 +698,11 @@
   }
 
   async function fetchCSV() {
-    const saved = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY) || "{}");
-    return BRANCHES.map(b => ({ ...b, count: saved[b.name] || 0 }));
+    const resp = await fetch(CONFIG.GAS_URL);
+    if (!resp.ok) throw new Error("Failed to fetch from Google Sheets");
+    const data = await resp.json();
+    return BRANCHES.map(b => ({ ...b, count: data[b.name] || 0 }));
   }
-
-  async function fetchSheety() { return fetchCSV(); }
 
   async function fetchData() {
     const btn = document.getElementById("refreshBtn");
